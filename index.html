@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaTech Intranet — Security Check (Beginners CTF)</title>
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS & BASISSTYLING (Zelfstandig, zonder externe libraries)
+        ====================================================================== */
+        :root {
+            --bg-page: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-header: #0f172a;
+            --bg-subtle: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --warning-bg: #fffbeb;
+            --warning-border: #fde68a;
+            --warning-text: #92400e;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04);
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.55;
+            min-height: 100vh;
+        }
+
+        /* =====================================================================
+           HEADER
+        ====================================================================== */
+        .top-header {
+            background-color: var(--bg-header);
+            color: #ffffff;
+            border-bottom: 3px solid var(--primary);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+        }
+
+        .header-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0.95rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .logo-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #2563eb, #38bdf8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .badge-level {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            background-color: rgba(37, 99, 235, 0.22);
+            border: 1px solid rgba(96, 165, 250, 0.45);
+            color: #bfdbfe;
+        }
+
+        .header-counter {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        .header-counter.complete {
+            background-color: rgba(22, 163, 74, 0.22);
+            border-color: rgba(74, 222, 128, 0.55);
+            color: #bbf7d0;
+        }
+
+        .counter-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: #38bdf8;
+        }
+
+        .header-counter.complete .counter-dot {
+            background-color: #4ade80;
+        }
+
+        /* =====================================================================
+           HOOFDCONTAINER, INTRO & VOORTGANGSPANEEL
+        ====================================================================== */
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 1.5rem 1.25rem 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .top-panel {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.35rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+        }
+
+        .intro-text h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+        }
+
+        .intro-text p {
+            font-size: 0.94rem;
+            color: var(--text-muted);
+        }
+
+        .kbd {
+            display: inline-block;
+            padding: 0.08rem 0.4rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 600;
+            background-color: #e2e8f0;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            color: var(--text-main);
+        }
+
+        .code-inline {
+            font-family: var(--font-mono);
+            font-size: 0.85em;
+            background-color: #e2e8f0;
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            color: var(--text-main);
+        }
+
+        /* Voortgangsbalk */
+        .progress-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .progress-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2563eb, #16a34a);
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        /* Flag inleverformulier */
+        .flag-submit-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+        }
+
+        .flag-submit-row .input-field {
+            flex: 1 1 260px;
+        }
+
+        /* Afvinklijstje */
+        .checklist {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+
+        @media (max-width: 860px) {
+            .checklist {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 480px) {
+            .checklist {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .check-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.65rem 0.8rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background-color: var(--bg-subtle);
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .check-pill.done {
+            background-color: var(--success-bg);
+            border-color: var(--success-border);
+            color: #15803d;
+        }
+
+        .check-circle {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: #e2e8f0;
+            color: #64748b;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .check-pill.done .check-circle {
+            background-color: var(--success);
+            color: #ffffff;
+        }
+
+        /* Felicitatiebanner bij 4/4 */
+        .celebration {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: #ffffff;
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
+        }
+
+        .celebration h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .celebration p {
+            font-size: 0.88rem;
+            color: #dcfce7;
+        }
+
+        /* =====================================================================
+           2x2 MODULE GRID & KAARTEN
+        ====================================================================== */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.4rem;
+        }
+
+        @media (max-width: 860px) {
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 0.95rem 1.25rem;
+            background-color: var(--bg-subtle);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .module-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+        }
+
+        .card-header h2 {
+            font-size: 1.03rem;
+            font-weight: 700;
+            margin-top: 0.1rem;
+        }
+
+        .status-tag {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.22rem 0.6rem;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .tag-locked {
+            background-color: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid var(--danger-border);
+        }
+
+        .tag-open {
+            background-color: var(--success-bg);
+            color: var(--success);
+            border: 1px solid var(--success-border);
+        }
+
+        .tag-warn {
+            background-color: var(--warning-bg);
+            color: var(--warning-text);
+            border: 1px solid var(--warning-border);
+        }
+
+        .card-body {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .card-desc {
+            font-size: 0.89rem;
+            color: var(--text-muted);
+        }
+
+        /* =====================================================================
+           MODULE 1: MEDEWERKERSPAS + ENKELE ZWARTE BALK
+        ====================================================================== */
+        .pas-container {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            margin: 0 auto;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #medewerkerspas-img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        /* Zwakke beveiliging: 1 enkele zwarte balk over de toegangscode */
+        .geheim-balk {
+            position: absolute;
+            left: 4.5%;
+            right: 4.5%;
+            bottom: 7.5%;
+            height: 17.5%;
+            background-color: #0f172a;
+            color: #f8fafc;
+            border: 1px dashed #ef4444;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+
+        /* =====================================================================
+           FORMULIEREN, KNOPPEN, MELDINGEN & ONTGRENDELDE PANELEN
+        ====================================================================== */
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .form-group label {
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.62rem 0.85rem;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-sans);
+            font-size: 0.92rem;
+            color: var(--text-main);
+            background-color: #ffffff;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        .input-mono {
+            font-family: var(--font-mono);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.65rem 1.05rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.15s, transform 0.08s;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #cbd5e1;
+        }
+
+        .btn:disabled {
+            background-color: #cbd5e1;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .alert {
+            padding: 0.7rem 0.9rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            border: 1px solid transparent;
+        }
+
+        .alert-success {
+            background-color: var(--success-bg);
+            border-color: var(--success-border);
+            color: #166534;
+        }
+
+        .alert-danger {
+            background-color: var(--danger-bg);
+            border-color: var(--danger-border);
+            color: #991b1b;
+        }
+
+        .alert-warning {
+            background-color: var(--warning-bg);
+            border-color: var(--warning-border);
+            color: var(--warning-text);
+        }
+
+        .alert-info {
+            background-color: var(--primary-soft);
+            border-color: #bfdbfe;
+            color: #1e40af;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .locked-box {
+            background-color: var(--bg-subtle);
+            border: 1px dashed #cbd5e1;
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .unlocked-panel {
+            background-color: var(--success-bg);
+            border: 1px solid var(--success-border);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .unlocked-panel h3 {
+            font-size: 0.95rem;
+            color: #15803d;
+        }
+
+        .flag-box {
+            background-color: #0f172a;
+            color: #4ade80;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 0.65rem 0.85rem;
+            border-radius: 6px;
+            word-break: break-all;
+        }
+
+        .mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.83rem;
+            background-color: #ffffff;
+            border: 1px solid var(--success-border);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .mini-table th,
+        .mini-table td {
+            text-align: left;
+            padding: 0.45rem 0.65rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .mini-table th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Inklapbare Hint per module */
+        details.module-hint {
+            margin-top: auto;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-subtle);
+            overflow: hidden;
+        }
+
+        details.module-hint summary {
+            padding: 0.65rem 0.9rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--primary);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        details.module-hint summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.module-hint summary::after {
+            content: "Toon hint";
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        details.module-hint[open] summary::after {
+            content: "Verberg";
+        }
+
+        details.module-hint[open] summary {
+            border-bottom: 1px solid var(--border);
+            background-color: #ffffff;
+        }
+
+        .hint-body {
+            padding: 0.8rem 0.9rem;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         HEADER
+    ====================================================================== -->
+    <header class="top-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="logo-box" aria-hidden="true">NT</div>
+                <span class="brand-title">NovaTech Intranet — Security Check</span>
+                <span class="badge-level">VWO 5 • Beginners CTF</span>
+            </div>
+
+            <div id="header-counter" class="header-counter" aria-live="polite">
+                <span class="counter-dot" aria-hidden="true"></span>
+                <span>Gevonden flags: <strong id="header-count-num">0</strong> / 4</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- =================================================================
+             INTRODUCTIE, VOORTGANGSBALK & FLAG INLEVEREN
+        ================================================================== -->
+        <section class="top-panel" aria-label="Voortgang en Flag Verificatie">
+            <div class="intro-text">
+                <h1>Welkom bij de NovaTech Security Check</h1>
+                <p>
+                    Welkom bij de NovaTech Security Check. Gebruik de Inspector van je browser
+                    (rechtermuisknop &rarr; <strong>Inspecteren</strong>, of <span class="kbd">F12</span>)
+                    om 4 veelvoorkomende beveiligingsfouten te vinden.
+                </p>
+            </div>
+
+            <!-- Voortgangsbalk -->
+            <div class="progress-wrap">
+                <div class="progress-meta">
+                    <span>Gevonden flags: <span id="progress-count-text">0</span> / 4</span>
+                    <button type="button" id="reset-btn" class="btn btn-secondary" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;">
+                        Opnieuw beginnen
+                    </button>
+                </div>
+                <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progress-bar-role">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- Flag invoerveld -->
+            <form id="flag-form" novalidate>
+                <div class="flag-submit-row">
+                    <input
+                        type="text"
+                        id="flag-input"
+                        class="input-field input-mono"
+                        placeholder="Plak hier een gevonden flag, bijv. CTF{...}"
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-label="Flag invoeren"
+                    >
+                    <button type="submit" class="btn btn-primary">Flag inleveren</button>
+                </div>
+            </form>
+
+            <div id="flag-feedback" class="alert hidden" role="status" aria-live="polite"></div>
+
+            <!-- Felicitatiebanner bij 4/4 -->
+            <div id="celebration-banner" class="celebration hidden" role="status">
+                <div>
+                    <h2>&#127881; Alle 4 lekken gevonden! Goed gedaan!</h2>
+                    <p>Je hebt succesvol aangetoond waarom beveiliging nooit alleen in de browser (client-side) mag zitten.</p>
+                </div>
+            </div>
+
+            <!-- Afvinklijstje -->
+            <div class="checklist">
+                <div class="check-pill" id="pill-1">
+                    <span class="check-circle">1</span>
+                    <span>1. Medewerkerspas</span>
+                </div>
+                <div class="check-pill" id="pill-2">
+                    <span class="check-circle">2</span>
+                    <span>2. Beheerderslogin</span>
+                </div>
+                <div class="check-pill" id="pill-3">
+                    <span class="check-circle">3</span>
+                    <span>3. Salarisoverzicht</span>
+                </div>
+                <div class="check-pill" id="pill-4">
+                    <span class="check-circle">4</span>
+                    <span>4. Jaarrapport</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             2x2 GRID MET 4 BEGINNERSVRIENDELIJKE CTF-MODULES
+        ================================================================== -->
+        <section class="modules-grid" aria-label="CTF Opdrachten">
+
+            <!-- =============================================================
+                 MODULE 1: MEDEWERKERSPAS (AFGESCHERMDE AFBEELDING)
+            ============================================================== -->
+            <article class="card" id="module-1">
+                <div class="card-header">
+                    <div>
+                        <div class="module-label">Module 1 • Afgeschermde afbeelding</div>
+                        <h2>Medewerkerspas</h2>
+                    </div>
+                    <span class="status-tag tag-warn">Afgeschermd</span>
+                </div>
+
+                <div class="card-body">
+                    <p class="card-desc">
+                        Deze medewerkerspas is beveiligd tegen opslaan en de geheime toegangscode is zwartgemaakt.
+                    </p>
+
+                    <!-- Rechtsklikken alleen op de pas zelf geblokkeerd -->
+                    <div class="pas-container" id="pas-container" oncontextmenu="return false;">
+                        <img id="medewerkerspas-img" alt="NovaTech Medewerkerspas van S. de Vries" draggable="false">
+                        <div class="geheim-balk">AFGESCHERMD</div>
+                    </div>
+
+                    <div id="pas-toast" class="alert alert-warning hidden" role="status">
+                        Rechtsklikken op de pas is geblokkeerd! Gebruik <span class="kbd">F12</span> of rechtsklik op de titel erboven &rarr; <strong>Inspecteren</strong>.
+                    </div>
+
+                    <details class="module-hint">
+                        <summary>Hint nodig?</summary>
+                        <div class="hint-body">
+                            Druk op <span class="kbd">F12</span> (of rechtsklik op de titel <strong>Medewerkerspas</strong> &rarr; <em>Inspecteren</em>).
+                            Zoek in het tabblad <strong>Elements</strong> naar <span class="code-inline">&lt;div class="geheim-balk"&gt;</span> en druk op <span class="kbd">Delete</span> (of zet <span class="code-inline">display: none</span>). Je kunt ook de afbeelding-URL (<span class="code-inline">src</span>) openen in een nieuw tabblad.
+                        </div>
+                    </details>
+                </div>
+            </article>
+
+            <!-- =============================================================
+                 MODULE 2: BEHEERDERSLOGIN (WACHTWOORD IN BRONCODE)
+            ============================================================== -->
+            <article class="card" id="module-2">
+                <div class="card-header">
+                    <div>
+                        <div class="module-label">Module 2 • Wachtwoord in broncode</div>
+                        <h2>Beheerderslogin</h2>
+                    </div>
+                    <span id="badge-2" class="status-tag tag-locked">Uitgelogd</span>
+                </div>
+
+                <div class="card-body">
+                    <p class="card-desc">
+                        Alleen systeembeheerders mogen hier inloggen om het geheime wachtwoordkluisje te openen.
+                    </p>
+
+                    <form id="login-form" class="form-stack" novalidate>
+                        <!-- TODO voor livegang verwijderen! Testaccount: gebruikersnaam = admin | wachtwoord = Nova2026 -->
+                        <div class="form-group">
+                            <label for="login-user">Gebruikersnaam</label>
+                            <input type="text" id="login-user" class="input-field" placeholder="Bijv. j.jansen" autocomplete="off">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="login-pass">Wachtwoord</label>
+                            <input type="password" id="login-pass" class="input-field" placeholder="••••••••" autocomplete="off">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Inloggen</button>
+                    </form>
+
+                    <div id="login-error" class="alert alert-danger hidden" role="alert"></div>
+
+                    <div id="login-success" class="unlocked-panel hidden">
+                        <h3>&#10003; Welkom Admin!</h3>
+                        <p style="font-size: 0.86rem; color: #166534;">
+                            Het wachtwoordkluisje is geopend. Hier is je flag:
+                        </p>
+                        <div class="flag-box" id="flag-display-2"></div>
+                    </div>
+
+                    <details class="module-hint">
+                        <summary>Hint nodig?</summary>
+                        <div class="hint-body">
+                            Klik met de rechtermuisknop op het invulveld <strong>Gebruikersnaam</strong> en kies <strong>Inspecteren</strong>.
+                            Kijk in het tabblad <strong>Elements</strong> goed binnen het <span class="code-inline">&lt;form&gt;</span>-element: een ontwikkelaar heeft een groen HTML-commentaar laten staan met de inloggegevens!
+                        </div>
+                    </details>
+                </div>
+            </article>
+
+            <!-- =============================================================
+                 MODULE 3: SALARISOVERZICHT (GEBRUIKERSROL IN LOCALSTORAGE)
+            ============================================================== -->
+            <article class="card" id="module-3">
+                <div class="card-header">
+                    <div>
+                        <div class="module-label">Module 3 • Gebruikersrol in LocalStorage</div>
+                        <h2>Salarisoverzicht</h2>
+                    </div>
+                    <span id="badge-3" class="status-tag tag-locked">Geen toegang</span>
+                </div>
+
+                <div class="card-body">
+                    <p class="card-desc">
+                        Je bent momenteel ingelogd met rol: <span class="code-inline" id="desc-role">gast</span>. Alleen gebruikers met de rol <span class="code-inline">admin</span> mogen het salarisoverzicht bekijken.
+                    </p>
+
+                    <div id="salaris-locked" class="locked-box">
+                        <div class="alert alert-danger" style="margin: 0;">
+                            <strong>Geen toegang</strong> (huidige rol: <strong id="current-role-text">gast</strong>)
+                        </div>
+                        <button type="button" id="check-role-btn" class="btn btn-secondary">
+                            Toegang opnieuw controleren
+                        </button>
+                    </div>
+
+                    <div id="salaris-unlocked" class="unlocked-panel hidden">
+                        <h3>&#10003; Vertrouwelijk Salarisoverzicht</h3>
+                        <table class="mini-table">
+                            <thead>
+                                <tr>
+                                    <th>Naam</th>
+                                    <th>Functie</th>
+                                    <th>Salaris / mnd</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>D. van den Berg</td>
+                                    <td>Directeur</td>
+                                    <td>€ 9.800</td>
+                                </tr>
+                                <tr>
+                                    <td>L. Vermeulen</td>
+                                    <td>Systeembeheerder</td>
+                                    <td>€ 5.400</td>
+                                </tr>
+                                <tr>
+                                    <td>S. de Vries</td>
+                                    <td>IT-Stagiair</td>
+                                    <td>€ 650</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="flag-box" id="flag-display-3"></div>
+                    </div>
+
+                    <details class="module-hint">
+                        <summary>Hint nodig?</summary>
+                        <div class="hint-body">
+                            Open Developer Tools (<span class="kbd">F12</span>) en ga naar het tabblad <strong>Application</strong> (in Firefox: <strong>Storage</strong>).
+                            Klap links <strong>Local Storage</strong> open, zoek <span class="code-inline">gebruikersrol</span>, dubbelklik op <span class="code-inline">gast</span> en verander het in <span class="code-inline">admin</span>. Klik daarna op <em>Toegang opnieuw controleren</em>.
+                        </div>
+                    </details>
+                </div>
+            </article>
+
+            <!-- =============================================================
+                 MODULE 4: VERTROUWELIJK JAARRAPPORT (UITGESCHAKELDE KNOP)
+            ============================================================== -->
+            <article class="card" id="module-4">
+                <div class="card-header">
+                    <div>
+                        <div class="module-label">Module 4 • Uitgeschakelde knop</div>
+                        <h2>Vertrouwelijk Jaarrapport</h2>
+                    </div>
+                    <span id="badge-4" class="status-tag tag-locked">Uitgeschakeld</span>
+                </div>
+
+                <div class="card-body">
+                    <p class="card-desc">
+                        De downloadknop voor het vertrouwelijke jaarrapport is uitgeschakeld voor normale medewerkers.
+                    </p>
+
+                    <div id="rapport-locked" class="locked-box">
+                        <button type="button" id="rapport-btn" class="btn btn-primary" disabled>
+                            Bekijk Jaarrapport 2026
+                        </button>
+                        <p style="font-size: 0.82rem; color: var(--text-light);">
+                            Deze knop is geblokkeerd in de HTML-code.
+                        </p>
+                    </div>
+
+                    <div id="rapport-unlocked" class="unlocked-panel hidden">
+                        <h3>&#10003; Jaarrapport 2026 (Geheim)</h3>
+                        <p style="font-size: 0.86rem; color: #166534;">
+                            <strong>Jaaromzet:</strong> € 12,4 miljoen &bull; <strong>Winstgroei:</strong> +18%.<br>
+                            Goed gezien! Een uitgeschakelde knop in HTML is geen echte beveiliging.
+                        </p>
+                        <div class="flag-box" id="flag-display-4"></div>
+                    </div>
+
+                    <details class="module-hint">
+                        <summary>Hint nodig?</summary>
+                        <div class="hint-body">
+                            Klik met de rechtermuisknop op (of vlak naast) de grijze knop en kies <strong>Inspecteren</strong>.
+                            Zoek <span class="code-inline">&lt;button id="rapport-btn" ... disabled&gt;</span>, dubbelklik op het woord <span class="code-inline">disabled</span>, verwijder het en druk op <span class="kbd">Enter</span>. Klik daarna op de knop!
+                        </div>
+                    </details>
+                </div>
+            </article>
+
+        </section>
+
+        <footer class="footer-note">
+            NovaTech B.V. (Fictief lesmateriaal) &bull; VWO 5 Informatica — Internet &amp; Web Security
+        </footer>
+
+    </main>
+
+    <!-- =====================================================================
+         JAVASCRIPT: MODULE-LOGICA & FLAG-VALIDATIE
+    ====================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            /* ---------------------------------------------------------------
+             * GECODEERDE FLAGS (Base64 zodat ze niet letterlijk in HTML staan)
+             * --------------------------------------------------------------- */
+            const FLAGS_B64 = {
+                1: 'Q1RGe2FmYmVlbGRpbmdfemljaHRiYWFyfQ==',
+                2: 'Q1RGe3dhY2h0d29vcmRfZ2VsZWt0fQ==',
+                3: 'Q1RGe2lrX2Jlbl9hZG1pbn0=',
+                4: 'Q1RGe2tub3BfZ2VhY3RpdmVlcmR9'
+            };
+
+            function getFlag(id) {
+                return atob(FLAGS_B64[id]);
+            }
+
+            /* ---------------------------------------------------------------
+             * MODULE 1: MEDEWERKERSPAS (SVG DATA-URI + RECHTSKLIK MELDING)
+             * --------------------------------------------------------------- */
+            function initModule1() {
+                const img = document.getElementById('medewerkerspas-img');
+                const container = document.getElementById('pas-container');
+                const toast = document.getElementById('pas-toast');
+                const flag1 = getFlag(1);
+
+                const svgPas = [
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 295" width="500" height="295">',
+                    '  <defs>',
+                    '    <linearGradient id="pasBg" x1="0" y1="0" x2="1" y2="1">',
+                    '      <stop offset="0%" stop-color="#0f172a"/>',
+                    '      <stop offset="100%" stop-color="#1d4ed8"/>',
+                    '    </linearGradient>',
+                    '  </defs>',
+                    '  <rect width="500" height="295" rx="16" fill="url(#pasBg)"/>',
+                    '  <circle cx="450" cy="40" r="70" fill="#38bdf8" opacity="0.16"/>',
+                    '  <rect x="24" y="22" width="40" height="40" rx="9" fill="#2563eb"/>',
+                    '  <text x="44" y="48" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="18" font-weight="bold">NT</text>',
+                    '  <text x="76" y="40" fill="#ffffff" font-family="Arial, sans-serif" font-size="18" font-weight="bold">NovaTech B.V.</text>',
+                    '  <text x="76" y="57" fill="#bfdbfe" font-family="Arial, sans-serif" font-size="11" letter-spacing="1">MEDEWERKERSPAS</text>',
+                    '  <rect x="24" y="80" width="78" height="90" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>',
+                    '  <circle cx="63" cy="112" r="16" fill="#94a3b8"/>',
+                    '  <path d="M38 158 C38 140 88 140 88 158" fill="#94a3b8"/>',
+                    '  <text x="120" y="102" fill="#93c5fd" font-family="Arial, sans-serif" font-size="11">MEDEWERKER</text>',
+                    '  <text x="120" y="124" fill="#ffffff" font-family="Arial, sans-serif" font-size="19" font-weight="bold">S. de Vries</text>',
+                    '  <text x="120" y="145" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="13">Functie: IT-Stagiair</text>',
+                    '  <text x="120" y="167" fill="#94a3b8" font-family="monospace" font-size="11">PASNUMMER: NT-2026-0412</text>',
+                    '  <line x1="24" y1="192" x2="476" y2="192" stroke="#334155" stroke-width="1"/>',
+                    '  <text x="26" y="214" fill="#bfdbfe" font-family="Arial, sans-serif" font-size="11" font-weight="bold">GEHEIME TOEGANGSCODE:</text>',
+                    '  <rect x="24" y="224" width="452" height="46" rx="8" fill="#020617" stroke="#22c55e" stroke-width="1.5"/>',
+                    '  <text x="250" y="253" text-anchor="middle" fill="#4ade80" font-family="monospace" font-size="18" font-weight="bold">' + flag1 + '</text>',
+                    '</svg>'
+                ].join('\n');
+
+                // Plaats SVG als echte afbeelding via data-URI
+                img.src = 'data:image/svg+xml;base64,' + btoa(svgPas);
+
+                container.addEventListener('contextmenu', function (e) {
+                    e.preventDefault();
+                    toast.classList.remove('hidden');
+                    clearTimeout(container._toastTimer);
+                    container._toastTimer = setTimeout(function () {
+                        toast.classList.add('hidden');
+                    }, 4000);
+                });
+            }
+
+            /* ---------------------------------------------------------------
+             * MODULE 2: BEHEERDERSLOGIN (INLOGGEGEVENS IN BRONCODE)
+             * --------------------------------------------------------------- */
+            function initModule2() {
+                const form = document.getElementById('login-form');
+                const userInput = document.getElementById('login-user');
+                const passInput = document.getElementById('login-pass');
+                const errorBox = document.getElementById('login-error');
+                const successBox = document.getElementById('login-success');
+                const badge = document.getElementById('badge-2');
+
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const user = userInput.value.trim();
+                    const pass = passInput.value;
+
+                    if (user === 'admin' && pass === 'Nova2026') {
+                        errorBox.classList.add('hidden');
+                        form.classList.add('hidden');
+                        successBox.classList.remove('hidden');
+                        document.getElementById('flag-display-2').textContent = getFlag(2);
+                        badge.textContent = 'Ingelogd';
+                        badge.className = 'status-tag tag-open';
+                    } else {
+                        errorBox.textContent = 'Onjuiste gebruikersnaam of wachtwoord. Probeer het opnieuw.';
+                        errorBox.classList.remove('hidden');
+                    }
+                });
+            }
+
+            /* ---------------------------------------------------------------
+             * MODULE 3: SALARISOVERZICHT (LOCALSTORAGE GEBRUIKERSROL)
+             * --------------------------------------------------------------- */
+            const ROLE_KEY = 'gebruikersrol';
+
+            function checkSalarisToegang() {
+                let rol = 'gast';
+                try {
+                    if (localStorage.getItem(ROLE_KEY) === null) {
+                        localStorage.setItem(ROLE_KEY, 'gast');
+                    }
+                    rol = localStorage.getItem(ROLE_KEY) || 'gast';
+                } catch (err) {
+                    console.warn('localStorage niet beschikbaar:', err);
+                }
+
+                document.getElementById('desc-role').textContent = rol;
+                document.getElementById('current-role-text').textContent = rol;
+
+                const locked = document.getElementById('salaris-locked');
+                const unlocked = document.getElementById('salaris-unlocked');
+                const badge = document.getElementById('badge-3');
+
+                if (rol.trim().toLowerCase() === 'admin') {
+                    locked.classList.add('hidden');
+                    unlocked.classList.remove('hidden');
+                    document.getElementById('flag-display-3').textContent = getFlag(3);
+                    badge.textContent = 'Toegang: admin';
+                    badge.className = 'status-tag tag-open';
+                } else {
+                    locked.classList.remove('hidden');
+                    unlocked.classList.add('hidden');
+                    badge.textContent = 'Geen toegang';
+                    badge.className = 'status-tag tag-locked';
+                }
+            }
+
+            /* ---------------------------------------------------------------
+             * MODULE 4: VERTROUWELIJK JAARRAPPORT (UITGESCHAKELDE KNOP)
+             * --------------------------------------------------------------- */
+            function initModule4() {
+                const btn = document.getElementById('rapport-btn');
+                const locked = document.getElementById('rapport-locked');
+                const unlocked = document.getElementById('rapport-unlocked');
+                const badge = document.getElementById('badge-4');
+
+                btn.addEventListener('click', function () {
+                    locked.classList.add('hidden');
+                    unlocked.classList.remove('hidden');
+                    document.getElementById('flag-display-4').textContent = getFlag(4);
+                    badge.textContent = 'Geopend';
+                    badge.className = 'status-tag tag-open';
+                });
+            }
+
+            /* ---------------------------------------------------------------
+             * FLAG VERIFICATIE & VOORTGANGSBEHEER (CASE-INSENSITIVE)
+             * --------------------------------------------------------------- */
+            const FOUND_KEY = 'novatech_beginners_found';
+            let foundIds = new Set();
+
+            function loadFound() {
+                try {
+                    const raw = localStorage.getItem(FOUND_KEY);
+                    if (raw) {
+                        const arr = JSON.parse(raw);
+                        if (Array.isArray(arr)) {
+                            arr.forEach(function (id) {
+                                if (FLAGS_B64[id]) foundIds.add(id);
+                            });
+                        }
+                    }
+                } catch (err) {
+                    console.warn('Kon voortgang niet laden:', err);
+                }
+                updateProgressUI();
+            }
+
+            function saveFound() {
+                try {
+                    localStorage.setItem(FOUND_KEY, JSON.stringify(Array.from(foundIds)));
+                } catch (err) {
+                    console.warn('Kon voortgang niet opslaan:', err);
+                }
+            }
+
+            function updateProgressUI() {
+                const count = foundIds.size;
+                const percent = (count / 4) * 100;
+
+                document.getElementById('header-count-num').textContent = String(count);
+                document.getElementById('progress-count-text').textContent = String(count);
+                document.getElementById('progress-fill').style.width = percent + '%';
+                document.getElementById('progress-bar-role').setAttribute('aria-valuenow', String(count));
+
+                const headerCounter = document.getElementById('header-counter');
+                const celebration = document.getElementById('celebration-banner');
+
+                if (count === 4) {
+                    headerCounter.classList.add('complete');
+                    celebration.classList.remove('hidden');
+                } else {
+                    headerCounter.classList.remove('complete');
+                    celebration.classList.add('hidden');
+                }
+
+                [1, 2, 3, 4].forEach(function (id) {
+                    const pill = document.getElementById('pill-' + id);
+                    const circle = pill.querySelector('.check-circle');
+                    if (foundIds.has(id)) {
+                        pill.classList.add('done');
+                        circle.textContent = '✓';
+                    } else {
+                        pill.classList.remove('done');
+                        circle.textContent = String(id);
+                    }
+                });
+            }
+
+            function showFeedback(type, text) {
+                const box = document.getElementById('flag-feedback');
+                box.className = 'alert alert-' + type;
+                box.textContent = text;
+                box.classList.remove('hidden');
+            }
+
+            function initFlagVerification() {
+                const form = document.getElementById('flag-form');
+                const input = document.getElementById('flag-input');
+                const resetBtn = document.getElementById('reset-btn');
+
+                const labels = {
+                    1: 'Module 1 (Medewerkerspas)',
+                    2: 'Module 2 (Beheerderslogin)',
+                    3: 'Module 3 (Salarisoverzicht)',
+                    4: 'Module 4 (Jaarrapport)'
+                };
+
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const invoer = input.value.trim().toLowerCase();
+
+                    if (!invoer) {
+                        showFeedback('warning', 'Vul eerst een flag in (bijv. CTF{...}).');
+                        input.focus();
+                        return;
+                    }
+
+                    let matchedId = null;
+                    [1, 2, 3, 4].forEach(function (id) {
+                        if (getFlag(id).toLowerCase() === invoer) {
+                            matchedId = id;
+                        }
+                    });
+
+                    if (matchedId !== null) {
+                        if (foundIds.has(matchedId)) {
+                            showFeedback('info', 'Deze flag voor ' + labels[matchedId] + ' had je al afgevinkt!');
+                        } else {
+                            foundIds.add(matchedId);
+                            saveFound();
+                            updateProgressUI();
+                            showFeedback('success', 'Goed gedaan! Flag geaccepteerd voor ' + labels[matchedId] + '.');
+                        }
+                        input.value = '';
+                    } else {
+                        showFeedback('danger', 'Dat is nog niet de juiste flag. Controleer de spelling en probeer het opnieuw.');
+                    }
+                });
+
+                resetBtn.addEventListener('click', function () {
+                    foundIds.clear();
+                    try {
+                        localStorage.removeItem(FOUND_KEY);
+                        localStorage.setItem(ROLE_KEY, 'gast');
+                    } catch (err) {
+                        console.warn('Reset mislukt:', err);
+                    }
+                    updateProgressUI();
+                    checkSalarisToegang();
+                    showFeedback('info', 'Je voortgang en gebruikersrol zijn gereset naar de beginstand.');
+                });
+            }
+
+            /* ---------------------------------------------------------------
+             * START BIJ LADEN VAN DE PAGINA
+             * --------------------------------------------------------------- */
+            document.addEventListener('DOMContentLoaded', function () {
+                initModule1();
+                initModule2();
+                checkSalarisToegang();
+                initModule4();
+                initFlagVerification();
+                loadFound();
+
+                document.getElementById('check-role-btn').addEventListener('click', checkSalarisToegang);
+            });
+        })();
+    </script>
+</body>
+</html>
